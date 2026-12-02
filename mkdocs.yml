@@ -72,7 +72,7 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Guides:
-      - Connecting to a bar: guides/connecting.md
+      - Connecting to a BUSY Bar: guides/connecting.md
       - Drawing on the displays: guides/displays.md
       - Sending notifications: guides/notifications.md
       - Stock assets: guides/stock-assets.md
@@ -80,7 +80,7 @@ nav:
       - Reading device state: guides/device-state.md
       - Working with timers: guides/timers.md
       - Building a tool: guides/building-a-tool.md
-      - Testing against a real bar: guides/integration-tests.md
+      - Testing against a real BUSY Bar: guides/integration-tests.md
   - Reference:
       - Clients: api/clients.md
       - Cloud addresses: api/cloud.md
