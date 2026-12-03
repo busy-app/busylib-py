@@ -320,6 +320,10 @@ class DisplayMixin(SyncClientBase):
         With them, only those elements go - which is how a drawing built
         from several pieces loses one of them without being redrawn whole.
 
+        While a BUSY or CUSTOM session holds the screen, clearing on behalf
+        of an application is refused with `409` and nothing is cleared
+        (firmware 28.0+). Clearing without `application_name` still works.
+
         Uses API-like naming for callers that mirror firmware endpoints.
         """
         logger.info(
@@ -543,6 +547,10 @@ class AsyncDisplayMixin(AsyncClientBase):
         Without `element_ids` this removes everything the application drew.
         With them, only those elements go - which is how a drawing built
         from several pieces loses one of them without being redrawn whole.
+
+        While a BUSY or CUSTOM session holds the screen, clearing on behalf
+        of an application is refused with `409` and nothing is cleared
+        (firmware 28.0+). Clearing without `application_name` still works.
 
         Uses API-like naming for callers that mirror firmware endpoints.
         """

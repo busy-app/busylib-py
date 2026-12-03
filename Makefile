@@ -1,15 +1,19 @@
 .PHONY: help install install-dev test test-cov lint typecheck quality format clean build upload docs docs-serve run-example proto-sync stock-assets
 
-PROTO_REPO ?= https://github.com/flipperdevices/bsb-protobuf
+PROTO_REPO ?= https://github.com/busy-app/busybar-protobuf
 PROTO_DIR ?= .cache/bsb-protobuf
 PROTO_OUT_DIR ?= src/busylib/state_stream_proto
 REF ?= origin/dev
+# Pinned so the generated code keeps working with the lowest supported
+# protobuf runtime (see pyproject.toml): gencode refuses older runtimes.
+PROTOC ?= uvx --from grpcio-tools==1.74.0 python -m grpc_tools.protoc
 PROTO_FILES = \
 	state.proto \
 	frame.proto \
 	timer.proto \
 	input.proto \
 	error.proto \
+	state/apps.proto \
 	state/audio.proto \
 	state/ble.proto \
 	state/brightness.proto \
@@ -42,7 +46,7 @@ help:
 	@echo "  upload      - Upload to PyPI"
 	@echo "  docs        - Build the documentation site into ./site"
 	@echo "  docs-serve  - Serve the documentation locally with live reload"
-	@echo "  proto-sync  - Pull proto schema from flipperdevices/bsb-protobuf and regenerate state stream Python files"
+	@echo "  proto-sync  - Pull proto schema from busy-app/busybar-protobuf and regenerate state stream Python files"
 	@echo "  stock-assets - Refresh the asset counts in the stock assets guide from the firmware sources (FIRMWARE=, REF=, CHECK=1)"
 	@echo "  run-example - Run example main module via uv (usage: make run-example <name> [args...])"
 
@@ -128,9 +132,9 @@ proto-sync:
 		git -C "$(PROTO_DIR)" fetch --all --tags --prune; \
 		git -C "$(PROTO_DIR)" pull --ff-only; \
 	fi
-	@command -v uv >/dev/null 2>&1 || (echo "uv not found in PATH" && exit 1)
+	@command -v uvx >/dev/null 2>&1 || (echo "uvx not found in PATH" && exit 1)
 	@mkdir -p "$(PROTO_OUT_DIR)"
-	uv run python -m grpc_tools.protoc -I "$(PROTO_DIR)" --python_out="$(PROTO_OUT_DIR)" $(addprefix $(PROTO_DIR)/,$(PROTO_FILES))
+	$(PROTOC) -I "$(PROTO_DIR)" --python_out="$(PROTO_OUT_DIR)" $(addprefix $(PROTO_DIR)/,$(PROTO_FILES))
 	@echo "Rewriting protoc-generated absolute imports to package-relative imports"
 	@find "$(PROTO_OUT_DIR)" -name '*_pb2.py' -exec sed -i.bak \
 		-E 's/^import ([a-z_]+_pb2) as /from . import \1 as /; s/^from (state|util) import/from .\1 import/' \

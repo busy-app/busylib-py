@@ -120,6 +120,10 @@ screen is left alone. If another application owns the screen there is nothing
 of yours to clear, so the draw goes ahead and the usual priority rules decide
 whether it shows.
 
+While a BUSY or CUSTOM session holds the screen, firmware 28.0 and newer
+refuses that clear with `409` and nothing is drawn. The draw itself would be
+refused the same way, so the only change is which request reports it.
+
 To wipe the whole screen first, whoever owns it:
 
 ```python
