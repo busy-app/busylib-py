@@ -1,5 +1,5 @@
 """
-Input events survive the protobuf-to-dictionary conversion.
+Input and app queue events survive the protobuf-to-dictionary conversion.
 
 protobuf omits any field holding its default, and the first entry of an enum
 is the default, so a press of OK - button 0, action 0 - used to arrive as an
@@ -70,9 +70,42 @@ def test_switch_positions_are_named_including_the_zero_one(
     assert decoded["updates"][0]["input"]["switch_event"] == {"position": expected}
 
 
+def test_a_successful_app_queue_result_keeps_its_error_and_id() -> None:
+    """
+    Success is `QUEUE_ERROR_NONE`, the zero entry, and the first item is 0.
+    """
+    schema = cast(Any, state_pb2)
+    message = schema.State()
+    message.updates.add().apps_event.queue_operation_result.item_id = 0
+
+    decoded = _decode_state(message)
+
+    assert decoded["updates"][0]["apps_event"] == {
+        "queue_operation_result": {"item_id": 0, "error": "QUEUE_ERROR_NONE"}
+    }
+
+
+def test_an_app_queue_progress_update_is_decoded() -> None:
+    """
+    Progress arrives under `apps_state`, separately from results.
+    """
+    schema = cast(Any, state_pb2)
+    message = schema.State()
+    detail = message.updates.add().apps_state.queue_operation_detail
+    detail.item_id = 3
+    detail.step = "download"
+    detail.progress = 40
+
+    decoded = _decode_state(message)
+
+    assert decoded["updates"][0]["apps_state"] == {
+        "queue_operation_detail": {"item_id": 3, "step": "download", "progress": 40}
+    }
+
+
 def test_other_updates_are_not_padded_with_defaults() -> None:
     """
-    Only the input subtree is completed.
+    Only the listed events are completed.
 
     Filling defaults across the whole state would add zeroes for everything the
     device chose not to send, which is a far larger change than this needs.

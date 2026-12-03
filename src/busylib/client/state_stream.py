@@ -46,18 +46,25 @@ def _extract_token(headers: Mapping[str, str]) -> str | None:
     return headers.get("x-api-token") or headers.get("X-API-Token")
 
 
+# Events whose zero values carry meaning. Each is re-converted with defaults
+# filled in, see `_decode_state`.
+_COMPLETED_EVENTS = ("input", "apps_event")
+
+
 def _decode_state(state_message: Any) -> dict[str, Any]:
     """
-    Convert a decoded `State` into a dictionary, keeping input events whole.
+    Convert a decoded `State` into a dictionary, keeping events whole.
 
     protobuf omits every field holding its default, and the first entry of an
     enum *is* the default - so a press of OK (button 0, action 0) arrives as an
     empty `button_event`, indistinguishable from no data. Reported as #77 with
-    the wire bytes to prove it.
+    the wire bytes to prove it. An app queue result that succeeded likewise
+    loses its `error` (`QUEUE_ERROR_NONE` is 0).
 
-    Only the input subtree is re-converted with defaults filled in. Doing that
-    for the whole state would pad every update with zeroes for fields the
-    device never sent, which is a much bigger change than the problem needs.
+    Only the events in `_COMPLETED_EVENTS` are re-converted with defaults
+    filled in. Doing that for the whole state would pad every update with
+    zeroes for fields the device never sent, which is a much bigger change
+    than the problem needs.
     """
     decoded: dict[str, Any] = MessageToDict(
         state_message,
@@ -71,15 +78,16 @@ def _decode_state(state_message: Any) -> dict[str, Any]:
     # The dictionary preserves order, so an update lines up with the message it
     # came from by index.
     for index, update in enumerate(updates):
-        if not isinstance(update, dict) or "input" not in update:
+        if not isinstance(update, dict) or index >= len(state_message.updates):
             continue
-        if index >= len(state_message.updates):
-            continue
-        update["input"] = MessageToDict(
-            state_message.updates[index].input,
-            preserving_proto_field_name=True,
-            always_print_fields_with_no_presence=True,
-        )
+        for name in _COMPLETED_EVENTS:
+            if name not in update:
+                continue
+            update[name] = MessageToDict(
+                getattr(state_message.updates[index], name),
+                preserving_proto_field_name=True,
+                always_print_fields_with_no_presence=True,
+            )
 
     return decoded
 
@@ -123,7 +131,7 @@ class AsyncStateStreamMixin(AsyncClientBase):
         Open `/api/status/ws` and yield status updates.
 
         When `decode_protobuf=True`, binary frames are decoded using
-        `BSB_State.State` protobuf schema from `bsb-protobuf` and converted into
+        `BSB_State.State` protobuf schema from `busybar-protobuf` and converted into
         dictionaries with original proto field names.
         """
         if self.is_cloud:
