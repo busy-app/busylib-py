@@ -93,13 +93,6 @@ def test_names_reexported_from_features(name: str) -> None:
     assert getattr(busylib.features, name) is getattr(stock_assets, name)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "Spec ambiguity: the addendum lists minimum_version among the public API "
-        "'re-exported from busylib.features', but the package does not re-export it."
-    ),
-)
 def test_minimum_version_reexported_from_features() -> None:
     """
     `minimum_version` is listed with the other public names in the spec addendum.

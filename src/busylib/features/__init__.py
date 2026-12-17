@@ -50,6 +50,7 @@ from .notification import (
 from . import stock_assets
 from .stock_assets import (
     STOCK_ASSET_VERSIONS,
+    minimum_version,
     pick_stock_path,
     stock_asset_available,
 )
@@ -73,6 +74,7 @@ __all__ = [
     "select_template",
     "stock_assets",
     "STOCK_ASSET_VERSIONS",
+    "minimum_version",
     "pick_stock_path",
     "stock_asset_available",
     "TimerState",
