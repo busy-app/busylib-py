@@ -201,7 +201,9 @@ this before assuming a bug is in `busylib`:
 
    Icons, animations, sounds and themes come and go with the firmware. The
    counts are generated; the prose around them is not, so read what moved
-   and say it in words.
+   and say it in words. An asset that appeared or moved also gets an entry
+   in `features/stock_assets.py:STOCK_ASSET_VERSIONS`, and a `dev` value
+   there is replaced by the release tag's once it ships.
 
 4. **Re-measure the limits the firmware does not document.** Timer phases,
    cycle counts and the like are checked in `busy_timer_common.h` and refused

@@ -216,6 +216,39 @@ types.AnimationElement(
 )  # one element of a DisplayElements payload, as above
 ```
 
+### Assets that need newer firmware
+
+Some animations appear or move between firmware releases, and drawing a
+`stock_path` the BUSY Bar does not have shows nothing - no error, just a blank
+panel. `stock_asset_available` and `pick_stock_path` answer from the API
+version `version()` reported, without asking the BUSY Bar for its files - which
+is what a service drawing on many of them at once needs. Give the candidates
+from most to least preferred; the last one is the fallback and is always
+returned when nothing before it is known to be there:
+
+```python
+from busylib.features import stock_assets
+
+stock_path = stock_assets.pick_stock_path(
+    "animations/indicator_busy_72x16.anim",
+    "animations/flow_72x16.anim",
+    device_api_version=bar.device_api_version,
+)
+```
+
+`indicator_busy_72x16.anim` moved into `shared/animations/` in API 29.2.0, so
+older firmware gets `flow_72x16.anim`. So does a BUSY Bar whose version was
+never read: an older animation is better than an empty panel. The firmware
+resolves a stock path by its file name alone, so `animations/...` and
+`shared/animations/...` are the same asset here too.
+
+`stock_assets.STOCK_ASSET_VERSIONS` lists only the assets that appeared or
+moved; anything not in it is on every supported firmware. Its value for a path
+is `info.version` from the firmware's `openapi.yaml` at the first release tag
+in which the file is where that path finds it - or, before such a release,
+the `dev` version at the time the change merged, to be checked against the tag
+once it ships.
+
 ### Sounds
 
 | Stock path | When the firmware uses it |

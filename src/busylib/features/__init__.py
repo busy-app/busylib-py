@@ -47,6 +47,13 @@ from .notification import (
     notify,
     select_template,
 )
+from . import stock_assets
+from .stock_assets import (
+    STOCK_ASSET_VERSIONS,
+    minimum_version,
+    pick_stock_path,
+    stock_asset_available,
+)
 
 __all__ = [
     "DeviceSnapshot",
@@ -65,6 +72,11 @@ __all__ = [
     "NotificationSpec",
     "Template",
     "select_template",
+    "stock_assets",
+    "STOCK_ASSET_VERSIONS",
+    "minimum_version",
+    "pick_stock_path",
+    "stock_asset_available",
     "TimerState",
     "timer_state",
     "timer",
